@@ -1,6 +1,6 @@
 {
   "name": "Endroid Search",
-  "short_name": "Endroid",
+  "short_name": "Search",
   "description": "Fast, private, beautiful search – powered by Google.",
   "start_url": "/Search/",
   "display": "standalone",
