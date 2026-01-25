@@ -30,7 +30,24 @@
       --md-sys-color-shadow: rgba(0, 0, 0, 0.12);
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ===== MAKE PAGE UNSELECTABLE ===== */
+    * {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box;
+    }
+
+    /* Allow selection for input fields only */
+    input, textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
 
     body {
       font-family: 'Roboto', sans-serif;
@@ -42,6 +59,8 @@
       align-items: center;
       padding: 16px;
       transition: background 0.4s var(--md-sys-motion-easing);
+      /* Prevent text selection on body */
+      -webkit-tap-highlight-color: transparent;
     }
 
     .search-container {
@@ -53,6 +72,11 @@
       box-shadow: 0 8px 32px var(--md-sys-color-shadow);
       position: relative;
       transition: all 0.3s var(--md-sys-motion-easing);
+      /* Make container text selectable for better UX */
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
     }
 
     .search-container:focus-within {
@@ -178,7 +202,7 @@
       z-index: 10;
     }
 
-    .menu-items a {
+    .menu-items a, .menu-items div {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -188,19 +212,19 @@
       font-size: 14px;
       font-weight: 500;
       transition: background 0.2s;
+      cursor: pointer;
     }
 
-    .menu-items a:hover {
+    .menu-items a:hover, .menu-items div:hover {
       background: rgba(3, 218, 198, 0.1);
       color: var(--md-sys-color-primary);
     }
 
-    /* User Profile in Menu */
+    /* User Profile in Menu - MOVED TO TOP */
     #userAccountSection {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      margin: 8px 0;
-      padding: 12px 0;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     [data-theme="light"] #userAccountSection {
@@ -212,6 +236,7 @@
       align-items: center;
       gap: 12px;
       padding: 0 16px;
+      margin-bottom: 8px;
     }
 
     .user-avatar {
@@ -273,6 +298,21 @@
     .sign-in-btn:hover {
       background: rgba(3, 218, 198, 0.1);
       color: var(--md-sys-color-primary);
+    }
+
+    /* Loading indicator */
+    .loading {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--md-sys-color-primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* Background Settings Modal */
@@ -453,6 +493,12 @@
       <span class="material-symbols-rounded">more_vert</span>
     </div>
     <div class="menu-items" id="menu-items">
+      <!-- USER ACCOUNT SECTION - NOW AT THE TOP -->
+      <div id="userAccountSection">
+        <!-- Content will be dynamically added by JavaScript -->
+      </div>
+      
+      <!-- Rest of menu items -->
       <a href="https://wized2.github.io/Clock" target="_blank">
         <span class="material-symbols-rounded">schedule</span>
         Clock
@@ -466,10 +512,6 @@
         <span class="material-symbols-rounded">wallpaper</span>
         Background
       </a>
-      <!-- User Account Section (Replaces About when logged in) -->
-      <div id="userAccountSection">
-        <!-- Content will be dynamically added by JavaScript -->
-      </div>
       <!-- Keep About link at the bottom -->
       <a href="https://wized2.github.io/Endroid" target="_blank">
         <span class="material-symbols-rounded">info</span>
@@ -525,8 +567,14 @@
     };
 
     // Initialize Firebase
-    const app = firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
+    let auth;
+    try {
+      const app = firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      console.log("Firebase initialized successfully");
+    } catch (error) {
+      console.error("Firebase initialization failed:", error);
+    }
 
     // ===== EXISTING VARIABLES =====
     const themeToggle = document.getElementById('themeToggle');
@@ -535,61 +583,148 @@
     const bgModal = document.getElementById('bgModal');
     const bgUrlInput = document.getElementById('bgUrlInput');
     const bgPreview = document.getElementById('bgPreview');
+    let isSigningIn = false; // Flag to prevent multiple sign-in attempts
 
-    // ===== GOOGLE LOGIN FUNCTIONS =====
+    // ===== IMPROVED GOOGLE LOGIN FUNCTIONS =====
     function signInWithGoogle() {
+      if (isSigningIn) return; // Prevent multiple clicks
+      
+      const userSection = document.getElementById('userAccountSection');
+      
+      // Show loading state
+      userSection.innerHTML = `
+        <div class="sign-in-btn" style="justify-content: center;">
+          <span class="loading"></span>
+          Signing in...
+        </div>
+      `;
+      
+      isSigningIn = true;
+      
+      if (!auth) {
+        console.error("Firebase auth not initialized");
+        showSignInButton();
+        isSigningIn = false;
+        alert("Authentication service is not available. Please refresh the page.");
+        return;
+      }
+      
       const provider = new firebase.auth.GoogleAuthProvider();
+      
+      // Add scopes if needed
+      provider.addScope('profile');
+      provider.addScope('email');
+      
+      // Use signInWithRedirect for better mobile compatibility
       auth.signInWithPopup(provider)
         .then((result) => {
-          const user = result.user;
-          console.log("User signed in:", user.displayName);
-          // UI will update automatically via onAuthStateChanged
-        }).catch((error) => {
-          console.error("Sign-in error:", error);
-          alert('Sign-in failed. Please try again.');
+          console.log("Sign-in successful:", result.user.email);
+          isSigningIn = false;
+          // UI will update via onAuthStateChanged
+        })
+        .catch((error) => {
+          console.error("Sign-in error details:", {
+            code: error.code,
+            message: error.message,
+            email: error.email,
+            credential: error.credential
+          });
+          isSigningIn = false;
+          showSignInButton();
+          
+          // User-friendly error messages
+          let errorMessage = "Sign-in failed. ";
+          
+          switch(error.code) {
+            case 'auth/popup-blocked':
+              errorMessage += "Popup was blocked by your browser. Please allow popups for this site.";
+              break;
+            case 'auth/popup-closed-by-user':
+              errorMessage += "You closed the sign-in window.";
+              break;
+            case 'auth/cancelled-popup-request':
+              errorMessage += "Sign-in was cancelled.";
+              break;
+            case 'auth/network-request-failed':
+              errorMessage += "Network error. Please check your internet connection.";
+              break;
+            default:
+              errorMessage += error.message || "Please try again.";
+          }
+          
+          alert(errorMessage);
         });
     }
 
     function signOut() {
-      auth.signOut().then(() => {
-        console.log("User signed out");
-      }).catch((error) => {
-        console.error("Sign-out error:", error);
-      });
+      if (!auth) {
+        console.error("Firebase auth not initialized");
+        return;
+      }
+      
+      auth.signOut()
+        .then(() => {
+          console.log("User signed out successfully");
+        })
+        .catch((error) => {
+          console.error("Sign-out error:", error);
+          alert("Sign-out failed: " + error.message);
+        });
     }
 
-    // Listen for auth state changes
-    auth.onAuthStateChanged((user) => {
+    function showSignInButton() {
       const userSection = document.getElementById('userAccountSection');
-      
-      if (user) {
-        // User is signed in - show profile
-        updateUserProfileUI(user);
-      } else {
-        // User is signed out - show sign-in button
-        userSection.innerHTML = `
-          <a href="#" onclick="signInWithGoogle(); return false;" class="sign-in-btn">
-            <span class="material-symbols-rounded">account_circle</span>
-            Sign in with Google
-          </a>
-        `;
-      }
-    });
+      userSection.innerHTML = `
+        <div onclick="signInWithGoogle()" class="sign-in-btn">
+          <span class="material-symbols-rounded">account_circle</span>
+          Sign in with Google
+        </div>
+      `;
+    }
+
+    // Listen for auth state changes with better error handling
+    if (auth) {
+      auth.onAuthStateChanged((user) => {
+        const userSection = document.getElementById('userAccountSection');
+        
+        if (user) {
+          // User is signed in - show profile
+          console.log("User detected:", user.email);
+          updateUserProfileUI(user);
+        } else {
+          // User is signed out - show sign-in button
+          console.log("No user signed in");
+          showSignInButton();
+        }
+      }, (error) => {
+        console.error("Auth state listener error:", error);
+        showSignInButton();
+      });
+    } else {
+      // If auth failed to initialize, show sign-in button anyway
+      console.warn("Auth not initialized, showing sign-in button");
+      showSignInButton();
+    }
 
     function updateUserProfileUI(user) {
       const userSection = document.getElementById('userAccountSection');
+      
+      // Fallback for missing photo
+      const photoURL = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || user.email)}&background=03dac6&color=000`;
+      
       userSection.innerHTML = `
         <div class="user-profile">
-          <img src="${user.photoURL}" alt="${user.displayName}" class="user-avatar" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName)}&background=03dac6&color=000'">
+          <img src="${photoURL}" alt="${user.displayName || 'User'}" class="user-avatar" 
+               onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || user.email)}&background=03dac6&color=000'">
           <div class="user-info">
-            <div class="user-name">${user.displayName}</div>
-            <div class="user-email">${user.email}</div>
+            <div class="user-name">${user.displayName || 'User'}</div>
+            <div class="user-email">${user.email || ''}</div>
           </div>
         </div>
-        <a href="#" onclick="signOut(); return false;" class="sign-out-btn">
+        <div onclick="signOut()" class="sign-out-btn">
           <span class="material-symbols-rounded">logout</span>
           Sign Out
-        </a>
+        </div>
       `;
     }
 
@@ -599,6 +734,12 @@
       const savedTheme = localStorage.getItem('endroid-theme') || 'dark';
       document.body.dataset.theme = savedTheme;
       updateThemeIcon();
+      
+      // Initialize sign-in button if auth is ready
+      if (!auth) {
+        console.warn("Firebase auth not initialized on DOM load");
+        showSignInButton();
+      }
     });
 
     // Theme toggle
@@ -713,4 +854,43 @@
     function loadBackground() {
       const savedBgUrl = localStorage.getItem('endroid-bg-url');
       if (savedBgUrl && isValidUrl(savedBgUrl)) {
-       
+        const img = new Image();
+        img.onload = function() {
+          document.body.style.backgroundImage = `url('${savedBgUrl}')`;
+          document.body.style.backgroundSize = 'cover';
+          document.body.style.backgroundPosition = 'center';
+          document.body.style.backgroundAttachment = 'fixed';
+          document.body.style.backgroundRepeat = 'no-repeat';
+        };
+        img.onerror = function() {
+          console.warn('Failed to load saved background image');
+          localStorage.removeItem('endroid-bg-url');
+        };
+        img.src = savedBgUrl;
+      }
+    }
+
+    // Load background when page loads
+    loadBackground();
+
+    // Close modal on outside click
+    bgModal.addEventListener('click', (e) => {
+      if (e.target === bgModal) {
+        closeBgSettings();
+      }
+    });
+
+    // Preview on input change
+    bgUrlInput.addEventListener('input', (e) => {
+      updatePreview(e.target.value);
+    });
+
+    // Allow pressing Enter in URL input
+    bgUrlInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        applyBackground();
+      }
+    });
+  </script>
+</body>
+</html>
