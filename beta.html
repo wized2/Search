@@ -59,7 +59,6 @@
       align-items: center;
       padding: 16px;
       transition: background 0.4s var(--md-sys-motion-easing);
-      /* Prevent text selection on body */
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -72,7 +71,6 @@
       box-shadow: 0 8px 32px var(--md-sys-color-shadow);
       position: relative;
       transition: all 0.3s var(--md-sys-motion-easing);
-      /* Make container text selectable for better UX */
       -webkit-user-select: text;
       -moz-user-select: text;
       -ms-user-select: text;
@@ -220,7 +218,7 @@
       color: var(--md-sys-color-primary);
     }
 
-    /* User Profile in Menu - MOVED TO TOP */
+    /* User Profile in Menu - AT THE TOP */
     #userAccountSection {
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding-bottom: 12px;
@@ -493,7 +491,7 @@
       <span class="material-symbols-rounded">more_vert</span>
     </div>
     <div class="menu-items" id="menu-items">
-      <!-- USER ACCOUNT SECTION - NOW AT THE TOP -->
+      <!-- USER ACCOUNT SECTION - AT THE TOP -->
       <div id="userAccountSection">
         <!-- Content will be dynamically added by JavaScript -->
       </div>
@@ -567,9 +565,9 @@
     };
 
     // Initialize Firebase
-    let auth;
+    let app, auth;
     try {
-      const app = firebase.initializeApp(firebaseConfig);
+      app = firebase.initializeApp(firebaseConfig);
       auth = firebase.auth();
       console.log("Firebase initialized successfully");
     } catch (error) {
@@ -583,76 +581,59 @@
     const bgModal = document.getElementById('bgModal');
     const bgUrlInput = document.getElementById('bgUrlInput');
     const bgPreview = document.getElementById('bgPreview');
-    let isSigningIn = false; // Flag to prevent multiple sign-in attempts
+    let isSigningIn = false;
 
-    // ===== IMPROVED GOOGLE LOGIN FUNCTIONS =====
+    // ===== REDIRECT-BASED GOOGLE LOGIN =====
     function signInWithGoogle() {
-      if (isSigningIn) return; // Prevent multiple clicks
-      
-      const userSection = document.getElementById('userAccountSection');
-      
-      // Show loading state
-      userSection.innerHTML = `
-        <div class="sign-in-btn" style="justify-content: center;">
-          <span class="loading"></span>
-          Signing in...
-        </div>
-      `;
-      
-      isSigningIn = true;
+      if (isSigningIn) return;
       
       if (!auth) {
         console.error("Firebase auth not initialized");
-        showSignInButton();
-        isSigningIn = false;
         alert("Authentication service is not available. Please refresh the page.");
         return;
       }
       
+      isSigningIn = true;
+      
+      // Show loading state
+      const userSection = document.getElementById('userAccountSection');
+      userSection.innerHTML = `
+        <div class="sign-in-btn" style="justify-content: center;">
+          <span class="loading"></span>
+          Redirecting to Google...
+        </div>
+      `;
+      
       const provider = new firebase.auth.GoogleAuthProvider();
       
-      // Add scopes if needed
-      provider.addScope('profile');
-      provider.addScope('email');
-      
-      // Use signInWithRedirect for better mobile compatibility
-      auth.signInWithPopup(provider)
-        .then((result) => {
-          console.log("Sign-in successful:", result.user.email);
-          isSigningIn = false;
-          // UI will update via onAuthStateChanged
+      // Use redirect instead of popup - more reliable
+      auth.signInWithRedirect(provider)
+        .then(() => {
+          // The page will redirect to Google, then back here
+          console.log("Redirect initiated to Google sign-in");
         })
         .catch((error) => {
-          console.error("Sign-in error details:", {
-            code: error.code,
-            message: error.message,
-            email: error.email,
-            credential: error.credential
-          });
+          console.error("Redirect error:", error);
           isSigningIn = false;
           showSignInButton();
-          
-          // User-friendly error messages
-          let errorMessage = "Sign-in failed. ";
-          
-          switch(error.code) {
-            case 'auth/popup-blocked':
-              errorMessage += "Popup was blocked by your browser. Please allow popups for this site.";
-              break;
-            case 'auth/popup-closed-by-user':
-              errorMessage += "You closed the sign-in window.";
-              break;
-            case 'auth/cancelled-popup-request':
-              errorMessage += "Sign-in was cancelled.";
-              break;
-            case 'auth/network-request-failed':
-              errorMessage += "Network error. Please check your internet connection.";
-              break;
-            default:
-              errorMessage += error.message || "Please try again.";
+          alert("Sign-in error: " + error.message);
+        });
+    }
+
+    // Check for redirect result when page loads
+    function checkRedirectResult() {
+      if (!auth) return;
+      
+      auth.getRedirectResult()
+        .then((result) => {
+          if (result.user) {
+            console.log("User signed in via redirect:", result.user.email);
+            // User is now signed in
           }
-          
-          alert(errorMessage);
+        })
+        .catch((error) => {
+          console.error("Redirect result error:", error);
+          // Don't show error alert here - it might be expected
         });
     }
 
@@ -682,10 +663,11 @@
       `;
     }
 
-    // Listen for auth state changes with better error handling
+    // Listen for auth state changes
     if (auth) {
       auth.onAuthStateChanged((user) => {
         const userSection = document.getElementById('userAccountSection');
+        isSigningIn = false; // Reset signing in flag
         
         if (user) {
           // User is signed in - show profile
@@ -729,11 +711,14 @@
     }
 
     // ===== EXISTING FUNCTIONS (Theme, Search, Menu, Background) =====
-    // Load theme
+    // Load theme and check redirect result
     document.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('endroid-theme') || 'dark';
       document.body.dataset.theme = savedTheme;
       updateThemeIcon();
+      
+      // Check for redirect result when page loads
+      checkRedirectResult();
       
       // Initialize sign-in button if auth is ready
       if (!auth) {
