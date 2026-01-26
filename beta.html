@@ -30,18 +30,16 @@
       --md-sys-color-shadow: rgba(0, 0, 0, 0.12);
     }
 
-    /* ===== MAKE PAGE UNSELECTABLE ===== */
     * {
       -webkit-user-select: none;
       -moz-user-select: none;
       -ms-user-select: none;
       user-select: none;
-      margin: 0; 
-      padding: 0; 
+      margin: 0;
+      padding: 0;
       box-sizing: border-box;
     }
 
-    /* Allow selection for input fields only */
     input, textarea {
       -webkit-user-select: text;
       -moz-user-select: text;
@@ -62,6 +60,113 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* TOP RIGHT USER WIDGET - LIKE GOOGLE.COM */
+    .user-widget {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+    .widget-sign-in {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s var(--md-sys-motion-easing);
+      box-shadow: 0 2px 8px rgba(3, 218, 198, 0.3);
+    }
+
+    .widget-sign-in:hover {
+      background: var(--md-sys-color-primary-container);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(3, 218, 198, 0.4);
+    }
+
+    .widget-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 24px;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .widget-profile:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="light"] .widget-profile:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .widget-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--md-sys-color-primary);
+      object-fit: cover;
+    }
+
+    .widget-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .widget-dropdown {
+      display: none;
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      padding: 8px 0;
+      min-width: 160px;
+      box-shadow: 0 8px 32px var(--md-sys-color-shadow);
+      z-index: 1001;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="light"] .widget-dropdown {
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .widget-dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      color: var(--md-sys-color-on-surface);
+      text-decoration: none;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .widget-dropdown a:hover {
+      background: rgba(3, 218, 198, 0.1);
+      color: var(--md-sys-color-primary);
+    }
+
+    /* MAIN SEARCH CONTAINER */
     .search-container {
       background: var(--md-sys-color-surface-container);
       border-radius: 28px;
@@ -97,6 +202,7 @@
       padding: 16px;
       transition: all 0.3s var(--md-sys-motion-easing);
       border: 2px solid transparent;
+      position: relative;
     }
 
     .search-bar:focus-within {
@@ -144,7 +250,7 @@
       font-variation-settings: 'FILL' 1;
     }
 
-    /* Theme Toggle */
+    /* THEME TOGGLE */
     .theme-toggle {
       position: absolute;
       top: 16px;
@@ -168,7 +274,7 @@
       background: rgba(0, 0, 0, 0.1);
     }
 
-    /* Menu */
+    /* MENU (THREE DOTS - FOR OTHER APPS) */
     .menu {
       position: absolute;
       top: 16px;
@@ -200,7 +306,7 @@
       z-index: 10;
     }
 
-    .menu-items a, .menu-items div {
+    .menu-items a {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -210,95 +316,14 @@
       font-size: 14px;
       font-weight: 500;
       transition: background 0.2s;
-      cursor: pointer;
     }
 
-    .menu-items a:hover, .menu-items div:hover {
+    .menu-items a:hover {
       background: rgba(3, 218, 198, 0.1);
       color: var(--md-sys-color-primary);
     }
 
-    /* User Profile in Menu - AT THE TOP */
-    #userAccountSection {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding-bottom: 12px;
-      margin-bottom: 8px;
-    }
-
-    [data-theme="light"] #userAccountSection {
-      border-color: rgba(0, 0, 0, 0.1);
-    }
-
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 16px;
-      margin-bottom: 8px;
-    }
-
-    .user-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--md-sys-color-primary);
-    }
-
-    .user-info {
-      flex: 1;
-    }
-
-    .user-name {
-      font-weight: 500;
-      font-size: 14px;
-      color: var(--md-sys-color-on-surface);
-    }
-
-    .user-email {
-      font-size: 12px;
-      color: var(--md-sys-color-primary);
-      opacity: 0.8;
-    }
-
-    .sign-out-btn {
-      background: transparent;
-      border: none;
-      color: #ff6b6b;
-      font-size: 13px;
-      cursor: pointer;
-      padding: 8px 16px;
-      width: 100%;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: background 0.2s;
-    }
-
-    .sign-out-btn:hover {
-      background: rgba(255, 107, 107, 0.1);
-    }
-
-    .sign-in-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      color: var(--md-sys-color-on-surface);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.2s;
-      cursor: pointer;
-    }
-
-    .sign-in-btn:hover {
-      background: rgba(3, 218, 198, 0.1);
-      color: var(--md-sys-color-primary);
-    }
-
-    /* Loading indicator */
+    /* LOADING INDICATOR */
     .loading {
       display: inline-block;
       width: 12px;
@@ -313,7 +338,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Background Settings Modal */
+    /* BACKGROUND SETTINGS MODAL */
     .bg-modal {
       display: none;
       position: fixed;
@@ -322,7 +347,7 @@
       width: 100%;
       height: 100%;
       background: rgba(0, 0, 0, 0.5);
-      z-index: 100;
+      z-index: 2000;
       justify-content: center;
       align-items: center;
       backdrop-filter: blur(4px);
@@ -464,13 +489,20 @@
       .search-container { padding: 20px; border-radius: 24px; }
       h2 { font-size: 20px; }
       .bg-modal-content { padding: 20px; border-radius: 24px; }
+      .user-widget { top: 15px; right: 15px; }
+      .widget-name { max-width: 80px; }
     }
   </style>
 </head>
 <body data-theme="dark">
 
+  <!-- TOP RIGHT USER WIDGET (LIKE GOOGLE.COM) -->
+  <div class="user-widget" id="userWidget">
+    <!-- Content will be dynamically filled by JavaScript -->
+  </div>
+
   <div class="search-container">
-    <!-- Theme Toggle -->
+    <!-- THEME TOGGLE -->
     <div class="theme-toggle" id="themeToggle">
       <span class="material-symbols-rounded" id="themeIcon">dark_mode</span>
     </div>
@@ -486,17 +518,11 @@
       Search
     </button>
 
-    <!-- Menu -->
+    <!-- MENU (FOR OTHER APPS) -->
     <div class="menu" onclick="toggleMenu()">
       <span class="material-symbols-rounded">more_vert</span>
     </div>
     <div class="menu-items" id="menu-items">
-      <!-- USER ACCOUNT SECTION - AT THE TOP -->
-      <div id="userAccountSection">
-        <!-- Content will be dynamically added by JavaScript -->
-      </div>
-      
-      <!-- Rest of menu items -->
       <a href="https://wized2.github.io/Clock" target="_blank">
         <span class="material-symbols-rounded">schedule</span>
         Clock
@@ -505,12 +531,12 @@
         <span class="material-symbols-rounded">note</span>
         Notes
       </a>
-      <!-- Background option -->
+      <!-- BACKGROUND OPTION -->
       <a href="#" onclick="openBgSettings(); return false;">
         <span class="material-symbols-rounded">wallpaper</span>
         Background
       </a>
-      <!-- Keep About link at the bottom -->
+      <!-- KEEP ABOUT LINK AT THE BOTTOM -->
       <a href="https://wized2.github.io/Endroid" target="_blank">
         <span class="material-symbols-rounded">info</span>
         About
@@ -518,7 +544,7 @@
     </div>
   </div>
 
-  <!-- Background Settings Modal -->
+  <!-- BACKGROUND SETTINGS MODAL -->
   <div class="bg-modal" id="bgModal">
     <div class="bg-modal-content">
       <div class="bg-modal-header">
@@ -548,7 +574,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
+  <!-- FIREBASE SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.6.4/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.4/firebase-auth-compat.js"></script>
 
@@ -556,7 +582,7 @@
     // ===== FIREBASE CONFIGURATION =====
     const firebaseConfig = {
       apiKey: "AIzaSyCK4ehah9mZ9h8PWtDXOrEJqdEcNefGGtY",
-      authDomain: "endroid-search.firebaseapp.com",
+      authDomain: "wized2.github.io", // Updated for GitHub Pages
       projectId: "endroid-search",
       storageBucket: "endroid-search.firebasestorage.app",
       messagingSenderId: "36139140746",
@@ -583,7 +609,52 @@
     const bgPreview = document.getElementById('bgPreview');
     let isSigningIn = false;
 
-    // ===== REDIRECT-BASED GOOGLE LOGIN =====
+    // ===== TOP-RIGHT USER WIDGET FUNCTIONS =====
+    function showSignInButton() {
+      const userWidget = document.getElementById('userWidget');
+      userWidget.innerHTML = `
+        <button onclick="signInWithGoogle()" class="widget-sign-in">
+          <span class="material-symbols-rounded">account_circle</span>
+          Sign in
+        </button>
+      `;
+    }
+
+    function updateUserProfileUI(user) {
+      const userWidget = document.getElementById('userWidget');
+      const photoURL = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || user.email)}&background=03dac6&color=000`;
+      
+      userWidget.innerHTML = `
+        <div class="widget-profile" onclick="toggleDropdown()">
+          <img src="${photoURL}" alt="${user.displayName || 'User'}" class="widget-avatar">
+          <span class="widget-name">${user.displayName || 'User'}</span>
+        </div>
+        <div class="widget-dropdown" id="userDropdown">
+          <a href="#" onclick="signOut(); return false;">
+            <span class="material-symbols-rounded">logout</span>
+            Sign Out
+          </a>
+        </div>
+      `;
+    }
+
+    function toggleDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (dropdown) {
+        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+      }
+    }
+
+    // Close dropdown when clicking elsewhere
+    document.addEventListener('click', function(event) {
+      const dropdown = document.getElementById('userDropdown');
+      const userWidget = document.getElementById('userWidget');
+      if (dropdown && userWidget && !userWidget.contains(event.target)) {
+        dropdown.style.display = 'none';
+      }
+    });
+
+    // ===== GOOGLE LOGIN FUNCTIONS =====
     function signInWithGoogle() {
       if (isSigningIn) return;
       
@@ -596,20 +667,21 @@
       isSigningIn = true;
       
       // Show loading state
-      const userSection = document.getElementById('userAccountSection');
-      userSection.innerHTML = `
-        <div class="sign-in-btn" style="justify-content: center;">
+      const userWidget = document.getElementById('userWidget');
+      userWidget.innerHTML = `
+        <button class="widget-sign-in" style="opacity: 0.8; cursor: not-allowed;">
           <span class="loading"></span>
-          Redirecting to Google...
-        </div>
+          Signing in...
+        </button>
       `;
       
       const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('profile');
+      provider.addScope('email');
       
-      // Use redirect instead of popup - more reliable
+      // Use redirect for better compatibility
       auth.signInWithRedirect(provider)
         .then(() => {
-          // The page will redirect to Google, then back here
           console.log("Redirect initiated to Google sign-in");
         })
         .catch((error) => {
@@ -628,12 +700,10 @@
         .then((result) => {
           if (result.user) {
             console.log("User signed in via redirect:", result.user.email);
-            // User is now signed in
           }
         })
         .catch((error) => {
           console.error("Redirect result error:", error);
-          // Don't show error alert here - it might be expected
         });
     }
 
@@ -646,6 +716,7 @@
       auth.signOut()
         .then(() => {
           console.log("User signed out successfully");
+          toggleDropdown(); // Close the dropdown
         })
         .catch((error) => {
           console.error("Sign-out error:", error);
@@ -653,20 +724,9 @@
         });
     }
 
-    function showSignInButton() {
-      const userSection = document.getElementById('userAccountSection');
-      userSection.innerHTML = `
-        <div onclick="signInWithGoogle()" class="sign-in-btn">
-          <span class="material-symbols-rounded">account_circle</span>
-          Sign in with Google
-        </div>
-      `;
-    }
-
     // Listen for auth state changes
     if (auth) {
       auth.onAuthStateChanged((user) => {
-        const userSection = document.getElementById('userAccountSection');
         isSigningIn = false; // Reset signing in flag
         
         if (user) {
@@ -686,28 +746,6 @@
       // If auth failed to initialize, show sign-in button anyway
       console.warn("Auth not initialized, showing sign-in button");
       showSignInButton();
-    }
-
-    function updateUserProfileUI(user) {
-      const userSection = document.getElementById('userAccountSection');
-      
-      // Fallback for missing photo
-      const photoURL = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || user.email)}&background=03dac6&color=000`;
-      
-      userSection.innerHTML = `
-        <div class="user-profile">
-          <img src="${photoURL}" alt="${user.displayName || 'User'}" class="user-avatar" 
-               onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || user.email)}&background=03dac6&color=000'">
-          <div class="user-info">
-            <div class="user-name">${user.displayName || 'User'}</div>
-            <div class="user-email">${user.email || ''}</div>
-          </div>
-        </div>
-        <div onclick="signOut()" class="sign-out-btn">
-          <span class="material-symbols-rounded">logout</span>
-          Sign Out
-        </div>
-      `;
     }
 
     // ===== EXISTING FUNCTIONS (Theme, Search, Menu, Background) =====
