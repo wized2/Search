@@ -93,6 +93,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 [![GitHub](https://img.shields.io/badge/GitHub-%40wized2-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wized2)
 [![Email](https://img.shields.io/badge/Email-Contact%20Us-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:acartoon766@gmail.com)
+<a href="https://discord.gg/Js8e7vZJY">
+  <img src="https://img.shields.io/badge/Join%20Discord%20Server-7289DA?style=for-the-badge&logo=discord&logoColor=white" alt="Discord">
+</a>
 
 </div>
 
