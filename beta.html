@@ -166,6 +166,60 @@
       color: var(--md-sys-color-primary);
     }
 
+    /* POPUP OVERLAY - FOR POPUP BLOCKERS */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .popup-message {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 16px 48px var(--md-sys-color-shadow);
+    }
+
+    .popup-message h3 {
+      color: var(--md-sys-color-primary);
+      margin-bottom: 15px;
+    }
+
+    .popup-message p {
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .popup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s var(--md-sys-motion-easing);
+    }
+
+    .popup-btn:hover {
+      background: var(--md-sys-color-primary-container);
+      transform: translateY(-2px);
+    }
+
     /* MAIN SEARCH CONTAINER */
     .search-container {
       background: var(--md-sys-color-surface-container);
@@ -501,6 +555,18 @@
     <!-- Content will be dynamically filled by JavaScript -->
   </div>
 
+  <!-- POPUP OVERLAY FOR POPUP BLOCKERS -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-message">
+      <h3>Popup Blocked</h3>
+      <p>Your browser blocked the sign-in popup. Please allow popups for this site and try again.</p>
+      <button class="popup-btn" onclick="hidePopupOverlay()">
+        <span class="material-symbols-rounded">close</span>
+        Close
+      </button>
+    </div>
+  </div>
+
   <div class="search-container">
     <!-- THEME TOGGLE -->
     <div class="theme-toggle" id="themeToggle">
@@ -607,6 +673,7 @@
     const bgModal = document.getElementById('bgModal');
     const bgUrlInput = document.getElementById('bgUrlInput');
     const bgPreview = document.getElementById('bgPreview');
+    const popupOverlay = document.getElementById('popupOverlay');
     let isSigningIn = false;
 
     // ===== TOP-RIGHT USER WIDGET FUNCTIONS =====
@@ -654,7 +721,7 @@
       }
     });
 
-    // ===== GOOGLE LOGIN FUNCTIONS =====
+    // ===== GOOGLE LOGIN FUNCTIONS (POPUP VERSION) =====
     function signInWithGoogle() {
       if (isSigningIn) return;
       
@@ -679,32 +746,38 @@
       provider.addScope('profile');
       provider.addScope('email');
       
-      // Use redirect for better compatibility
-      auth.signInWithRedirect(provider)
-        .then(() => {
-          console.log("Redirect initiated to Google sign-in");
+      // Use popup instead of redirect - FIX FOR GITHUB PAGES
+      auth.signInWithPopup(provider)
+        .then((result) => {
+          // User signed in successfully
+          console.log("User signed in:", result.user.email);
+          isSigningIn = false;
+          // User interface will update via onAuthStateChanged listener
         })
         .catch((error) => {
-          console.error("Redirect error:", error);
+          console.error("Sign-in error:", error);
           isSigningIn = false;
           showSignInButton();
-          alert("Sign-in error: " + error.message);
+          
+          // Handle popup blocked errors
+          if (error.code === 'auth/popup-blocked') {
+            showPopupOverlay();
+          } else if (error.code === 'auth/popup-closed-by-user') {
+            // User closed the popup - just reset the UI
+            showSignInButton();
+          } else {
+            alert("Sign-in error: " + error.message);
+          }
         });
     }
 
-    // Check for redirect result when page loads
-    function checkRedirectResult() {
-      if (!auth) return;
-      
-      auth.getRedirectResult()
-        .then((result) => {
-          if (result.user) {
-            console.log("User signed in via redirect:", result.user.email);
-          }
-        })
-        .catch((error) => {
-          console.error("Redirect result error:", error);
-        });
+    function showPopupOverlay() {
+      popupOverlay.style.display = 'flex';
+    }
+
+    function hidePopupOverlay() {
+      popupOverlay.style.display = 'none';
+      showSignInButton();
     }
 
     function signOut() {
@@ -749,14 +822,11 @@
     }
 
     // ===== EXISTING FUNCTIONS (Theme, Search, Menu, Background) =====
-    // Load theme and check redirect result
+    // Load theme
     document.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('endroid-theme') || 'dark';
       document.body.dataset.theme = savedTheme;
       updateThemeIcon();
-      
-      // Check for redirect result when page loads
-      checkRedirectResult();
       
       // Initialize sign-in button if auth is ready
       if (!auth) {
