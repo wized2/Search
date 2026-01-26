@@ -166,21 +166,6 @@
       color: var(--md-sys-color-primary);
     }
 
-    /* LOADING INDICATOR */
-    .loading {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      border-top-color: var(--md-sys-color-primary);
-      animation: spin 1s ease-in-out infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
     /* MAIN SEARCH CONTAINER */
     .search-container {
       background: var(--md-sys-color-surface-container);
@@ -336,6 +321,21 @@
     .menu-items a:hover {
       background: rgba(3, 218, 198, 0.1);
       color: var(--md-sys-color-primary);
+    }
+
+    /* LOADING INDICATOR */
+    .loading {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--md-sys-color-primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* BACKGROUND SETTINGS MODAL */
@@ -582,7 +582,7 @@
     // ===== FIREBASE CONFIGURATION =====
     const firebaseConfig = {
       apiKey: "AIzaSyCK4ehah9mZ9h8PWtDXOrEJqdEcNefGGtY",
-      authDomain: "wized2.github.io", // Updated for GitHub Pages
+      authDomain: "endroid-search.firebaseapp.com", // USE FIREBASE DOMAIN, NOT GITHUB PAGES
       projectId: "endroid-search",
       storageBucket: "endroid-search.firebasestorage.app",
       messagingSenderId: "36139140746",
@@ -654,7 +654,7 @@
       }
     });
 
-    // ===== GOOGLE LOGIN FUNCTIONS (FIXED REDIRECT VERSION) =====
+    // ===== GOOGLE LOGIN FUNCTIONS =====
     function signInWithGoogle() {
       if (isSigningIn) return;
       
@@ -671,82 +671,57 @@
       userWidget.innerHTML = `
         <button class="widget-sign-in" style="opacity: 0.8; cursor: not-allowed;">
           <span class="loading"></span>
-          Redirecting to Google...
+          Signing in...
         </button>
       `;
       
       const provider = new firebase.auth.GoogleAuthProvider();
-      provider.addScope('profile');
-      provider.addScope('email');
       
-      // Set custom parameters to ensure proper redirect
-      provider.setCustomParameters({
-        'redirect_uri': window.location.origin + window.location.pathname
-      });
-      
-      // Use signInWithRedirect - more reliable for static sites
-      auth.signInWithRedirect(provider)
-        .then(() => {
-          console.log("Redirect initiated to Google sign-in");
+      // Use signInWithPopup - works best with GitHub Pages
+      auth.signInWithPopup(provider)
+        .then((result) => {
+          // User signed in successfully
+          console.log("User signed in:", result.user.email);
+          isSigningIn = false;
+          // User interface will update via onAuthStateChanged listener
         })
         .catch((error) => {
-          console.error("Redirect error:", error);
+          console.error("Sign-in error:", error);
           isSigningIn = false;
           showSignInButton();
           
-          // Check for specific error types
+          // Handle specific errors
           if (error.code === 'auth/popup-blocked') {
-            alert("Please allow popups for this site and try again.");
-          } else if (error.code === 'auth/operation-not-supported-in-this-environment') {
-            // Try alternative approach
-            signInWithGoogleAlternative();
+            // Try redirect as fallback
+            auth.signInWithRedirect(provider)
+              .then(() => {
+                console.log("Redirect initiated");
+              })
+              .catch((redirectError) => {
+                alert("Popup was blocked. Please allow popups for this site and try again.");
+              });
+          } else if (error.code === 'auth/popup-closed-by-user') {
+            // User closed the popup - just reset the UI
+            showSignInButton();
           } else {
             alert("Sign-in error: " + error.message);
           }
         });
     }
 
-    // Alternative sign-in method for environments that don't support redirect
-    function signInWithGoogleAlternative() {
-      // Create a hidden iframe as a workaround
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.src = `https://${firebaseConfig.authDomain}/__/auth/handler?apiKey=${firebaseConfig.apiKey}&appName=[DEFAULT]&authType=signInViaRedirect&redirectUrl=${encodeURIComponent(window.location.href)}&v=9.6.4`;
-      document.body.appendChild(iframe);
-      
-      // Fallback to manual redirect after a delay
-      setTimeout(() => {
-        window.location.href = `https://accounts.google.com/o/oauth2/auth?client_id=36139140746-ca9c3ce0065998eda28f73.apps.googleusercontent.com&redirect_uri=${encodeURIComponent(window.location.href)}&response_type=token&scope=email profile`;
-      }, 1000);
-    }
-
-    // Handle redirect result when page loads
-    function handleRedirectResult() {
+    // Check for redirect result when page loads
+    function checkRedirectResult() {
       if (!auth) return;
       
       auth.getRedirectResult()
         .then((result) => {
           if (result.user) {
             console.log("User signed in via redirect:", result.user.email);
-            // User is already signed in via onAuthStateChanged
-          }
-          
-          // Clean up URL if there are any auth parameters
-          if (window.location.search.includes('__firebase') || 
-              window.location.hash.includes('access_token') ||
-              window.location.search.includes('auth')) {
-            // Replace current URL with clean version
-            window.history.replaceState({}, document.title, window.location.pathname);
           }
         })
         .catch((error) => {
           console.error("Redirect result error:", error);
-          // Don't show alerts for common non-critical errors
-          if (error.code !== 'auth/popup-closed-by-user' && 
-              error.code !== 'auth/cancelled-popup-request' &&
-              error.code !== 'auth/network-request-failed') {
-            console.log("Non-critical auth error:", error.message);
-          }
+          // Don't show error alert for common non-critical errors
         });
     }
 
@@ -798,8 +773,8 @@
       document.body.dataset.theme = savedTheme;
       updateThemeIcon();
       
-      // Handle any redirect results when page loads
-      handleRedirectResult();
+      // Check for redirect result when page loads
+      checkRedirectResult();
       
       // Initialize sign-in button if auth is ready
       if (!auth) {
