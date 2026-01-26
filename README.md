@@ -54,19 +54,6 @@ python3 -m http.server 8000
 Open your browser and navigate to `http://localhost:8000`
 
 Alternatively, simply double-click `index.html` to open it directly in your browser.
-
----
-
-## Project Structure
-
-```
-Search/
-├── index.html      # Main HTML structure
-├── style.css       # Styling and animations
-├── script.js       # Core functionality
-└── README.md       # Documentation
-```
-
 ---
 
 ## Technology Stack
@@ -77,24 +64,6 @@ Search/
 | **CSS3** | Modern styling and animations |
 | **JavaScript** | Interactive functionality |
 | **Material Icons** | Beautiful iconography |
-
----
-
-## Customization
-
-### Change Theme Colors
-Edit the gradient in `style.css`:
-```css
-body {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-```
-
-### Add Custom Menu Items
-Update `index.html` to include your own links:
-```html
-<a href="https://your-site.com">Your Link</a>
-```
 
 ---
 
@@ -123,12 +92,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 <div align="center">
 
 [![GitHub](https://img.shields.io/badge/GitHub-%40wized2-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wized2)
-[![Email](https://img.shields.io/badge/Email-Contact%20Us-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:wa0026343@gmail.com)
+[![Email](https://img.shields.io/badge/Email-Contact%20Us-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:acartoon766@gmail.com)
 
 </div>
 
 ---
 
 <div align="center">
-  <sub>© 2026 Mudasir Wazir • Endroid Project • Built with passion</sub>
+  <sub>© 2026 Endroid Project</sub>
 </div>
