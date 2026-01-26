@@ -166,58 +166,19 @@
       color: var(--md-sys-color-primary);
     }
 
-    /* POPUP OVERLAY - FOR POPUP BLOCKERS */
-    .popup-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.7);
-      z-index: 2000;
-      justify-content: center;
-      align-items: center;
-      backdrop-filter: blur(4px);
+    /* LOADING INDICATOR */
+    .loading {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--md-sys-color-primary);
+      animation: spin 1s ease-in-out infinite;
     }
 
-    .popup-message {
-      background: var(--md-sys-color-surface-container);
-      border-radius: 20px;
-      padding: 30px;
-      max-width: 400px;
-      text-align: center;
-      box-shadow: 0 16px 48px var(--md-sys-color-shadow);
-    }
-
-    .popup-message h3 {
-      color: var(--md-sys-color-primary);
-      margin-bottom: 15px;
-    }
-
-    .popup-message p {
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-
-    .popup-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      border: none;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.3s var(--md-sys-motion-easing);
-    }
-
-    .popup-btn:hover {
-      background: var(--md-sys-color-primary-container);
-      transform: translateY(-2px);
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* MAIN SEARCH CONTAINER */
@@ -375,21 +336,6 @@
     .menu-items a:hover {
       background: rgba(3, 218, 198, 0.1);
       color: var(--md-sys-color-primary);
-    }
-
-    /* LOADING INDICATOR */
-    .loading {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      border-top-color: var(--md-sys-color-primary);
-      animation: spin 1s ease-in-out infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     /* BACKGROUND SETTINGS MODAL */
@@ -555,18 +501,6 @@
     <!-- Content will be dynamically filled by JavaScript -->
   </div>
 
-  <!-- POPUP OVERLAY FOR POPUP BLOCKERS -->
-  <div class="popup-overlay" id="popupOverlay">
-    <div class="popup-message">
-      <h3>Popup Blocked</h3>
-      <p>Your browser blocked the sign-in popup. Please allow popups for this site and try again.</p>
-      <button class="popup-btn" onclick="hidePopupOverlay()">
-        <span class="material-symbols-rounded">close</span>
-        Close
-      </button>
-    </div>
-  </div>
-
   <div class="search-container">
     <!-- THEME TOGGLE -->
     <div class="theme-toggle" id="themeToggle">
@@ -673,7 +607,6 @@
     const bgModal = document.getElementById('bgModal');
     const bgUrlInput = document.getElementById('bgUrlInput');
     const bgPreview = document.getElementById('bgPreview');
-    const popupOverlay = document.getElementById('popupOverlay');
     let isSigningIn = false;
 
     // ===== TOP-RIGHT USER WIDGET FUNCTIONS =====
@@ -721,7 +654,7 @@
       }
     });
 
-    // ===== GOOGLE LOGIN FUNCTIONS (POPUP VERSION) =====
+    // ===== GOOGLE LOGIN FUNCTIONS (FIXED REDIRECT VERSION) =====
     function signInWithGoogle() {
       if (isSigningIn) return;
       
@@ -738,7 +671,7 @@
       userWidget.innerHTML = `
         <button class="widget-sign-in" style="opacity: 0.8; cursor: not-allowed;">
           <span class="loading"></span>
-          Signing in...
+          Redirecting to Google...
         </button>
       `;
       
@@ -746,38 +679,75 @@
       provider.addScope('profile');
       provider.addScope('email');
       
-      // Use popup instead of redirect - FIX FOR GITHUB PAGES
-      auth.signInWithPopup(provider)
-        .then((result) => {
-          // User signed in successfully
-          console.log("User signed in:", result.user.email);
-          isSigningIn = false;
-          // User interface will update via onAuthStateChanged listener
+      // Set custom parameters to ensure proper redirect
+      provider.setCustomParameters({
+        'redirect_uri': window.location.origin + window.location.pathname
+      });
+      
+      // Use signInWithRedirect - more reliable for static sites
+      auth.signInWithRedirect(provider)
+        .then(() => {
+          console.log("Redirect initiated to Google sign-in");
         })
         .catch((error) => {
-          console.error("Sign-in error:", error);
+          console.error("Redirect error:", error);
           isSigningIn = false;
           showSignInButton();
           
-          // Handle popup blocked errors
+          // Check for specific error types
           if (error.code === 'auth/popup-blocked') {
-            showPopupOverlay();
-          } else if (error.code === 'auth/popup-closed-by-user') {
-            // User closed the popup - just reset the UI
-            showSignInButton();
+            alert("Please allow popups for this site and try again.");
+          } else if (error.code === 'auth/operation-not-supported-in-this-environment') {
+            // Try alternative approach
+            signInWithGoogleAlternative();
           } else {
             alert("Sign-in error: " + error.message);
           }
         });
     }
 
-    function showPopupOverlay() {
-      popupOverlay.style.display = 'flex';
+    // Alternative sign-in method for environments that don't support redirect
+    function signInWithGoogleAlternative() {
+      // Create a hidden iframe as a workaround
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = `https://${firebaseConfig.authDomain}/__/auth/handler?apiKey=${firebaseConfig.apiKey}&appName=[DEFAULT]&authType=signInViaRedirect&redirectUrl=${encodeURIComponent(window.location.href)}&v=9.6.4`;
+      document.body.appendChild(iframe);
+      
+      // Fallback to manual redirect after a delay
+      setTimeout(() => {
+        window.location.href = `https://accounts.google.com/o/oauth2/auth?client_id=36139140746-ca9c3ce0065998eda28f73.apps.googleusercontent.com&redirect_uri=${encodeURIComponent(window.location.href)}&response_type=token&scope=email profile`;
+      }, 1000);
     }
 
-    function hidePopupOverlay() {
-      popupOverlay.style.display = 'none';
-      showSignInButton();
+    // Handle redirect result when page loads
+    function handleRedirectResult() {
+      if (!auth) return;
+      
+      auth.getRedirectResult()
+        .then((result) => {
+          if (result.user) {
+            console.log("User signed in via redirect:", result.user.email);
+            // User is already signed in via onAuthStateChanged
+          }
+          
+          // Clean up URL if there are any auth parameters
+          if (window.location.search.includes('__firebase') || 
+              window.location.hash.includes('access_token') ||
+              window.location.search.includes('auth')) {
+            // Replace current URL with clean version
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        })
+        .catch((error) => {
+          console.error("Redirect result error:", error);
+          // Don't show alerts for common non-critical errors
+          if (error.code !== 'auth/popup-closed-by-user' && 
+              error.code !== 'auth/cancelled-popup-request' &&
+              error.code !== 'auth/network-request-failed') {
+            console.log("Non-critical auth error:", error.message);
+          }
+        });
     }
 
     function signOut() {
@@ -822,11 +792,14 @@
     }
 
     // ===== EXISTING FUNCTIONS (Theme, Search, Menu, Background) =====
-    // Load theme
+    // Load theme and check redirect result
     document.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('endroid-theme') || 'dark';
       document.body.dataset.theme = savedTheme;
       updateThemeIcon();
+      
+      // Handle any redirect results when page loads
+      handleRedirectResult();
       
       // Initialize sign-in button if auth is ready
       if (!auth) {
